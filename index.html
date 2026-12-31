@@ -1,0 +1,2456 @@
+```html
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>JOY AI — Studio Creativo 3D & Novelas IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-base: #0c0816;
+      --bg-elevated: rgba(25, 17, 44, 0.78);
+      --bg-card: rgba(34, 24, 58, 0.68);
+      --bg-input: rgba(18, 12, 33, 0.88);
+      --border-glass: rgba(196, 181, 253, 0.16);
+      --border-strong: rgba(167, 139, 250, 0.38);
+      --text-primary: #faf5ff;
+      --text-secondary: #c4b5fd;
+      --text-muted: #9381b8;
+      --lavender: #c084fc;
+      --violet: #7c3aed;
+      --pink: #f472b6;
+      --accent-grad: linear-gradient(135deg, #8b5cf6 0%, #c084fc 50%, #f472b6 100%);
+      --glow-shadow: 0 12px 40px -10px rgba(139, 92, 246, 0.45);
+      --card-shadow: 0 10px 30px rgba(5, 2, 14, 0.45);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --nav-height: 70px;
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f8f4ff;
+      --bg-elevated: rgba(255, 255, 255, 0.86);
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-input: rgba(243, 232, 255, 0.68);
+      --border-glass: rgba(124, 58, 237, 0.14);
+      --border-strong: rgba(124, 58, 237, 0.32);
+      --text-primary: #1e1035;
+      --text-secondary: #5b21b6;
+      --text-muted: #6d5c8a;
+      --card-shadow: 0 12px 32px rgba(124, 58, 237, 0.09);
+      --glow-shadow: 0 12px 32px -8px rgba(139, 92, 246, 0.32);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    .ambient-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.42;
+      animation: floatOrb 16s ease-in-out infinite alternate;
+    }
+    [data-theme="light"] .orb { opacity: 0.28; }
+    .orb-1 { width: 380px; height: 380px; background: #7c3aed; top: -110px; left: -90px; }
+    .orb-2 { width: 340px; height: 340px; background: #f472b6; bottom: 5%; right: -100px; animation-delay: -5s; }
+    .orb-3 { width: 280px; height: 280px; background: #c084fc; top: 45%; left: 35%; opacity: 0.22; animation-delay: -9s; }
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, -34px) scale(1.12); }
+    }
+
+    h1, h2, h3, .brand-font { font-family: 'Outfit', sans-serif; letter-spacing: -0.02em; }
+    .novel-prose { font-family: 'Playfair Display', Georgia, serif; font-size: 1.08rem; line-height: 1.85; }
+
+    .app-shell {
+      display: flex; flex-direction: column; min-height: 100dvh;
+      padding-bottom: calc(var(--nav-height) + 22px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 18px;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-glass);
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo-badge {
+      width: 38px; height: 38px; border-radius: 13px;
+      background: var(--accent-grad);
+      display: grid; place-items: center;
+      box-shadow: var(--glow-shadow);
+      color: #fff; font-weight: 800; font-size: 1.1rem;
+      position: relative;
+    }
+    .logo-badge::after {
+      content: ''; position: absolute; inset: 2px; border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.45); pointer-events: none;
+    }
+    .logo-text { font-weight: 800; font-size: 1.25rem; background: var(--accent-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 12px; border-radius: 999px;
+      background: var(--bg-card); border: 1px solid var(--border-glass);
+      color: var(--text-primary); font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; transition: all 0.22s ease;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 8px #f59e0b; flex-shrink: 0; }
+    .status-dot.connected { background: #34d399; box-shadow: 0 0 10px #34d399; }
+
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: var(--bg-card); border: 1px solid var(--border-glass);
+      color: var(--text-primary); cursor: pointer; transition: 0.2s ease;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    .sidebar { display: none; }
+    .main-content { width: 100%; max-width: 1240px; margin: 0 auto; padding: 18px 16px; flex: 1; }
+
+    @media (min-width: 860px) {
+      .app-shell { flex-direction: row; padding-bottom: 0; }
+      .topbar { display: none; }
+      .bottom-nav { display: none !important; }
+      .sidebar {
+        display: flex; flex-direction: column; justify-content: space-between;
+        width: 248px; flex-shrink: 0; position: sticky; top: 0; height: 100dvh;
+        padding: 22px 16px;
+        background: var(--bg-elevated);
+        backdrop-filter: blur(22px);
+        border-right: 1px solid var(--border-glass);
+      }
+      .main-content { padding: 26px 32px; max-width: none; }
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; margin-top: 24px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 14px;
+      color: var(--text-muted); font-weight: 600; font-size: 0.94rem;
+      border: 1px solid transparent; background: transparent;
+      cursor: pointer; transition: all 0.22s ease; text-align: left; width: 100%;
+    }
+    .nav-item:hover { color: var(--text-primary); background: rgba(167, 139, 250, 0.08); }
+    .nav-item.active { color: #fff; background: var(--accent-grad); box-shadow: var(--glow-shadow); }
+
+    .bottom-nav {
+      position: fixed; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: 12px; right: 12px; z-index: 45;
+      height: var(--nav-height); border-radius: 24px;
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+      padding: 0 6px;
+      background: var(--bg-elevated);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--card-shadow);
+    }
+    .bnav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      background: transparent; border: none; color: var(--text-muted);
+      font-size: 0.68rem; font-weight: 600; cursor: pointer; padding: 6px 2px;
+      transition: all 0.2s ease; border-radius: 14px;
+    }
+    .bnav-btn.active { color: var(--pink); transform: translateY(-2px); }
+    .bnav-btn.active .bnav-ico {
+      background: var(--accent-grad); color: #fff;
+      box-shadow: 0 6px 16px rgba(192, 132, 252, 0.45);
+    }
+    .bnav-ico {
+      width: 34px; height: 28px; border-radius: 11px;
+      display: grid; place-items: center; transition: 0.22s ease;
+    }
+
+    .screen { display: none; animation: fadeSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+    .screen.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--card-shadow);
+    }
+    .hero-card {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(244, 114, 182, 0.20));
+      border: 1px solid var(--border-strong);
+      border-radius: 28px; padding: 24px 20px; margin-bottom: 18px;
+    }
+    .hero-3d-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255,255,255,0.28);
+      font-size: 0.74rem; font-weight: 700; color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+    .hero-title { font-size: clamp(1.55rem, 4vw, 2.3rem); margin: 0 0 8px; line-height: 1.15; }
+    .grad-text { background: var(--accent-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; border-radius: 15px; border: none;
+      background: var(--accent-grad); color: #fff;
+      font-family: inherit; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; box-shadow: var(--glow-shadow);
+      transition: transform 0.18s ease, filter 0.2s ease;
+    }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-soft {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 15px; border-radius: 14px;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary); font-family: inherit; font-weight: 600; font-size: 0.86rem;
+      cursor: pointer; transition: 0.2s ease;
+    }
+    .btn-soft:hover { background: rgba(167, 139, 250, 0.24); }
+    .btn-soft:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-danger { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+
+    .input, .select, .textarea {
+      width: 100%; padding: 11px 14px; border-radius: 14px;
+      background: var(--bg-input); border: 1px solid var(--border-glass);
+      color: var(--text-primary); font-family: inherit; font-size: 0.9rem;
+      outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--lavender); box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.18);
+    }
+    .textarea { resize: vertical; min-height: 76px; }
+    .field-label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); margin: 0 0 6px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 720px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 680px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1060px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .tabs-bar {
+      display: flex; gap: 6px; padding: 5px; border-radius: 16px;
+      background: var(--bg-input); border: 1px solid var(--border-glass);
+      overflow-x: auto; margin-bottom: 14px;
+    }
+    .tab-pill {
+      flex: 1; white-space: nowrap; padding: 9px 12px; border-radius: 12px; border: none;
+      background: transparent; color: var(--text-muted); font-weight: 700; font-size: 0.82rem;
+      cursor: pointer; transition: 0.2s ease;
+    }
+    .tab-pill.active { background: var(--accent-grad); color: #fff; box-shadow: 0 4px 14px rgba(139,92,246,0.35); }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+      background: rgba(167, 139, 250, 0.12); border: 1px solid var(--border-glass);
+      color: var(--text-secondary); cursor: pointer; transition: 0.18s ease;
+    }
+    .chip.active, .chip:hover { background: var(--accent-grad); color: #fff; border-color: transparent; }
+
+    .video-workspace { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 960px) { .video-workspace { grid-template-columns: 400px 1fr; align-items: start; } }
+
+    .stage-wrapper {
+      position: relative; width: 100%; max-width: 380px; margin: 0 auto;
+      aspect-ratio: 9 / 14; border-radius: 24px; overflow: hidden;
+      border: 2px solid var(--border-strong); background: #080412;
+      box-shadow: 0 20px 50px rgba(124, 58, 237, 0.35);
+    }
+    #video-3d-canvas, #video-hud-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    #video-hud-canvas { pointer-events: none; }
+    .stage-badge {
+      position: absolute; top: 12px; left: 12px; z-index: 4;
+      padding: 5px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+      background: rgba(12, 8, 22, 0.72); color: #fff; backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .scene-item {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px; border-radius: 16px; margin-bottom: 10px;
+      background: rgba(167, 139, 250, 0.07); border: 1px solid var(--border-glass);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .scene-item.playing { border-color: var(--pink); box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.25); }
+
+    .novel-cover {
+      width: 100%; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden;
+      background: var(--accent-grad); position: relative;
+      box-shadow: 0 14px 30px rgba(15, 5, 35, 0.4);
+    }
+    .novel-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .novel-cover-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(12,8,22,0.9) 5%, transparent 60%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; color: #fff;
+    }
+    .choice-btn {
+      width: 100%; text-align: left; padding: 14px 16px; border-radius: 16px;
+      background: rgba(167, 139, 250, 0.12); border: 1px solid var(--border-strong);
+      color: var(--text-primary); font-family: inherit; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; transition: 0.22s ease; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .choice-btn:hover { background: var(--accent-grad); color: #fff; transform: translateX(4px); }
+
+    .chat-box {
+      height: 360px; overflow-y: auto; padding: 12px; border-radius: 18px;
+      background: var(--bg-input); border: 1px solid var(--border-glass);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 0.88rem; line-height: 1.45; }
+    .msg.bot { align-self: flex-start; background: rgba(167, 139, 250, 0.18); border: 1px solid var(--border-glass); border-bottom-left-radius: 4px; }
+    .msg.user { align-self: flex-end; background: var(--accent-grad); color: #fff; border-bottom-right-radius: 4px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(6, 3, 14, 0.72); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto;
+      background: var(--bg-base); border: 1px solid var(--border-strong);
+      border-radius: 26px; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+
+    .toast-wrap {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 100; display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+      max-width: 92vw;
+    }
+    .toast {
+      padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 700;
+      background: var(--bg-elevated); color: var(--text-primary);
+      border: 1px solid var(--border-strong); backdrop-filter: blur(18px);
+      box-shadow: var(--glow-shadow); animation: fadeSlide 0.25s ease;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .muted { color: var(--text-muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <div class="app-shell">
+    <!-- Mobile Top Bar -->
+    <header class="topbar">
+      <div class="logo-wrap" onclick="goScreen('home')">
+        <div class="logo-badge">J</div>
+        <div class="logo-text brand-font">JOY AI</div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-btn" onclick="openModal('ai-modal')">
+          <span class="status-dot" id="ai-dot-mobile"></span>
+          <span id="ai-label-mobile">IA Config</span>
+        </button>
+        <button class="icon-btn" onclick="toggleTheme()" title="Modo Claro/Oscuro">🌓</button>
+      </div>
+    </header>
+
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="logo-wrap" onclick="goScreen('home')">
+          <div class="logo-badge">J</div>
+          <div>
+            <div class="logo-text brand-font">JOY AI</div>
+            <div style="font-size:0.72rem; color:var(--text-muted); font-weight:600;">3D Studio & Novels</div>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-screen="home" onclick="goScreen('home')">✨ Inicio</button>
+          <button class="nav-item" data-screen="video" onclick="goScreen('video')">🎬 Joy Video 3D</button>
+          <button class="nav-item" data-screen="novels" onclick="goScreen('novels')">📖 Joy Novels</button>
+          <button class="nav-item" data-screen="community" onclick="goScreen('community')">🌐 Comunidad</button>
+          <button class="nav-item" data-screen="profile" onclick="goScreen('profile')">👤 Perfil & Biblioteca</button>
+        </nav>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="pill-btn" style="justify-content:center; padding:11px;" onclick="openModal('ai-modal')">
+          <span class="status-dot" id="ai-dot-desktop"></span>
+          <span id="ai-label-desktop">Configurar IA</span>
+        </button>
+        <button class="btn-soft" onclick="toggleTheme()">🌓 Cambiar Tema</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ==================== HOME SCREEN ==================== -->
+      <section class="screen active" id="screen-home">
+        <div class="hero-card">
+          <div class="hero-3d-chip">✨ Motor Creativo IA en Tiempo Real</div>
+          <h1 class="hero-title">Crea <span class="grad-text">Videos 3D</span> y <span class="grad-text">Novelas Vivas</span> con Inteligencia Artificial</h1>
+          <p class="muted" style="max-width:640px; margin-bottom:18px;">
+            Estudio móvil todo en uno: diseña personajes estilo Roblox, genera guiones con voces y subtítulos automáticos, escribe novelas interactivas con portadas IA y chatea con tus personajes.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button class="btn-primary" onclick="goScreen('video')">🎬 Crear Video 3D</button>
+            <button class="btn-soft" onclick="goScreen('novels')">📖 Escribir Novela IA</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:20px;">
+          <div class="glass-card" style="cursor:pointer;" onclick="goScreen('video')">
+            <div class="row-between" style="margin-bottom:8px;">
+              <span style="font-size:1.6rem;">🎬</span>
+              <span class="chip active">Roblox 3D + Export</span>
+            </div>
+            <h3 style="margin:0 0 6px;">JOY VIDEO</h3>
+            <p class="muted" style="margin:0;">Personajes 3D personalizables, 5 escenarios, voces IA, subtítulos automáticos, música procedural y descarga directa de video.</p>
+          </div>
+
+          <div class="glass-card" style="cursor:pointer;" onclick="goScreen('novels')">
+            <div class="row-between" style="margin-bottom:8px;">
+              <span style="font-size:1.6rem;">📖</span>
+              <span class="chip active">Interactiva + Chat</span>
+            </div>
+            <h3 style="margin:0 0 6px;">JOY NOVELS</h3>
+            <p class="muted" style="margin:0;">Romance, fantasía, terror o misterio. Portadas generadas por IA, decisiones que cambian la historia y chat con personajes.</p>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="row-between" style="margin-bottom:12px;">
+            <h3 style="margin:0;">Tus Creaciones Recientes</h3>
+            <button class="btn-soft" onclick="goScreen('profile')">Ver todas →</button>
+          </div>
+          <div id="home-recent-list" class="grid-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== JOY VIDEO SCREEN ==================== -->
+      <section class="screen" id="screen-video">
+        <div class="row-between" style="margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">🎬 JOY VIDEO <span class="grad-text">3D Studio</span></h2>
+            <div class="muted">Animación estilo Roblox + Voces IA + Exportación Real</div>
+          </div>
+          <button class="btn-soft" onclick="saveCurrentVideoProject()">💾 Guardar Proyecto</button>
+        </div>
+
+        <div class="glass-card" style="margin-bottom:16px;">
+          <label class="field-label">✨ Genera una historia completa desde texto con IA</label>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input class="input" id="video-prompt" style="flex:1; min-width:220px;" placeholder="Ej: Dos amigos descubren un portal mágico en la ciudad neón..." />
+            <button class="btn-primary" id="btn-gen-script" onclick="generateVideoScriptAI()">⚡ Generar Escenas IA</button>
+          </div>
+          <div class="chip-row" style="margin-top:10px;">
+            <span class="chip" onclick="setVideoPrompt('Un encuentro romántico bajo la lluvia en la cafetería pastel')">☕ Romance Pastel</span>
+            <span class="chip" onclick="setVideoPrompt('Un misterio escalofriante en la mansión embrujada a medianoche')">👻 Terror Mansión</span>
+            <span class="chip" onclick="setVideoPrompt('Misión espacial urgente para salvar la estación orbital')">🚀 Aventura Espacial</span>
+          </div>
+        </div>
+
+        <div class="video-workspace">
+          <div class="glass-card" style="text-align:center;">
+            <div class="stage-wrapper">
+              <canvas id="video-3d-canvas"></canvas>
+              <canvas id="video-hud-canvas"></canvas>
+              <div class="stage-badge" id="stage-status">Vista Previa 3D</div>
+            </div>
+
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px;">
+              <button class="btn-primary" id="btn-play-video" onclick="togglePlayVideo()">▶️ Reproducir</button>
+              <button class="btn-soft" id="btn-export-video" onclick="exportRealVideo()">⬇️ Exportar Video</button>
+            </div>
+            <div class="muted" id="export-progress" style="margin-top:8px; font-size:0.78rem;">
+              Listo para renderizar 3D + Subtítulos + Música WebM/MP4
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <div class="tabs-bar">
+              <button class="tab-pill active" onclick="switchVideoTab('scenes', this)">🎞️ Escenas</button>
+              <button class="tab-pill" onclick="switchVideoTab('chars', this)">🧸 Personajes</button>
+              <button class="tab-pill" onclick="switchVideoTab('audio', this)">🎵 Audio & Export</button>
+            </div>
+
+            <div id="vtab-scenes">
+              <div class="row-between" style="margin-bottom:10px;">
+                <input class="input" id="video-title" value="Mi Historia 3D en Joy AI" style="flex:1;" placeholder="Título del video" oninput="updateVideoMeta()" />
+                <button class="btn-soft" onclick="addVideoScene()">+ Escena</button>
+              </div>
+              <div id="scenes-list" style="max-height:460px; overflow-y:auto; padding-right:4px;"></div>
+            </div>
+
+            <div id="vtab-chars" style="display:none;">
+              <div class="grid-2" id="char-customizer-grid"></div>
+            </div>
+
+            <div id="vtab-audio" style="display:none;">
+              <div class="grid-2" style="margin-bottom:14px;">
+                <div>
+                  <label class="field-label">Música de Fondo (Web Audio API)</label>
+                  <select class="select" id="video-music-style" onchange="updateVideoMeta()">
+                    <option value="lofi">🎧 Lo-Fi Lavanda Suave</option>
+                    <option value="synth">⚡ Synthwave Pop Neón</option>
+                    <option value="mystery">🕯️ Suspenso & Misterio</option>
+                    <option value="none">🔇 Sin Música</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Subtítulos Automáticos</label>
+                  <select class="select" id="video-subtitles-mode" onchange="updateVideoMeta()">
+                    <option value="on">💬 Activados (Modernos)</option>
+                    <option value="off">🚫 Ocultos</option>
+                  </select>
+                </div>
+              </div>
+              <div class="glass-card" style="background:rgba(124,58,237,0.1); padding:14px;">
+                <div style="font-weight:700; font-size:0.86rem; margin-bottom:4px;">🎙️ Nota sobre Voz en Video Exportado</div>
+                <p class="muted" style="margin:0; font-size:0.78rem;">
+                  En modo gratuito, la vista previa usa la voz nativa del dispositivo (<i>Web Speech API</i>) y el archivo exportado incluye música procedural y efectos. Si configuras una clave de <b>ElevenLabs</b> en <i>IA Config</i>, las voces neuronales también se graban dentro del video exportado.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== JOY NOVELS SCREEN ==================== -->
+      <section class="screen" id="screen-novels">
+        <div class="row-between" style="margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">📖 JOY NOVELS <span class="grad-text">Interactivas</span></h2>
+            <div class="muted">Capítulos IA, portadas únicas, decisiones y chat en vivo</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-soft" onclick="switchNovelSub('create')">✨ Nueva Novela</button>
+            <button class="btn-soft" onclick="switchNovelSub('library')">📚 Mi Biblioteca</button>
+          </div>
+        </div>
+
+        <div id="novel-sub-create" class="glass-card">
+          <h3 style="margin-top:0;">Crear Nueva Novela con IA</h3>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Título de la Novela</label>
+              <input class="input" id="n-title" placeholder="Ej: Cartas bajo la Luna Lavanda" />
+            </div>
+            <div>
+              <label class="field-label">Género</label>
+              <select class="select" id="n-genre">
+                <option value="Romance ficticio">💖 Romance ficticio</option>
+                <option value="Fantasía">✨ Fantasía</option>
+                <option value="Misterio">🔍 Misterio</option>
+                <option value="Drama">🎭 Drama</option>
+                <option value="Terror">🕯️ Terror</option>
+                <option value="Aventura">🧭 Aventura</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label class="field-label">Premisa o Idea Inicial</label>
+            <textarea class="textarea" id="n-premise" placeholder="Describe el mundo, el conflicto o el romance inicial..."></textarea>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <div>
+              <label class="field-label">Personaje 1 (Nombre y Personalidad)</label>
+              <input class="input" id="n-char1" value="Valeria — Soñadora, valiente y algo reservada" />
+            </div>
+            <div>
+              <label class="field-label">Personaje 2 (Nombre y Personalidad)</label>
+              <input class="input" id="n-char2" value="Julian — Encantador, misterioso y protector" />
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+            <button class="btn-primary" id="btn-create-novel" onclick="createNovelAI()">✨ Generar Portada y Capítulo 1</button>
+          </div>
+        </div>
+
+        <div id="novel-sub-reader" style="display:none;">
+          <div class="glass-card" id="novel-reader-card">
+            <div class="row-between" style="margin-bottom:14px;">
+              <button class="btn-soft" onclick="switchNovelSub('library')">← Biblioteca</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-soft" id="btn-read-aloud" onclick="toggleNovelNarrator()">🔊 Escuchar</button>
+                <button class="btn-soft" onclick="openCharacterChat()">💬 Chatear con Personaje</button>
+                <button class="btn-soft" onclick="shareCreation('novel', currentNovelId)">🔗 Compartir</button>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:center; margin-bottom:18px;">
+              <div class="novel-cover" style="width:130px; flex-shrink:0;">
+                <img id="reader-cover-img" alt="Portada" />
+              </div>
+              <div style="flex:1; min-width:200px;">
+                <span class="chip active" id="reader-genre">Romance</span>
+                <h2 id="reader-title" style="margin:8px 0 6px;">Título</h2>
+                <div class="muted" id="reader-chars">Personajes</div>
+              </div>
+            </div>
+
+            <div id="reader-chapters"></div>
+
+            <div id="reader-choices-box" style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-glass);">
+              <div style="font-weight:700; margin-bottom:10px; color:var(--lavender);">⚡ ¿Qué decides hacer ahora? (Cambia la historia)</div>
+              <div id="reader-choices-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="novel-sub-library" style="display:none;">
+          <div id="novels-library-grid" class="grid-3"></div>
+        </div>
+
+        <div id="novel-sub-chat" style="display:none;">
+          <div class="glass-card">
+            <div class="row-between" style="margin-bottom:12px;">
+              <button class="btn-soft" onclick="switchNovelSub('reader')">← Volver a la Novela</button>
+              <select class="select" id="chat-char-select" style="width:auto; min-width:190px;" onchange="resetChatHeader()"></select>
+            </div>
+            <div class="chat-box" id="char-chat-box"></div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <input class="input" id="char-chat-input" placeholder="Escríbele algo al personaje..." onkeydown="if(event.key==='Enter') sendCharacterMessage()" />
+              <button class="btn-primary" id="btn-send-chat" onclick="sendCharacterMessage()">Enviar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== COMMUNITY SCREEN ==================== -->
+      <section class="screen" id="screen-community">
+        <div class="row-between" style="margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">🌐 Comunidad <span class="grad-text">JOY AI</span></h2>
+            <div class="muted">Explora videos 3D y novelas creadas por la comunidad</div>
+          </div>
+        </div>
+
+        <div class="glass-card" style="margin-bottom:16px;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <input class="input" id="community-search" style="flex:1; min-width:200px;" placeholder="🔍 Buscar por título, género o creador..." oninput="renderCommunity()" />
+            <div class="chip-row">
+              <span class="chip active" onclick="setCommunityFilter('all', this)">Todo</span>
+              <span class="chip" onclick="setCommunityFilter('video', this)">🎬 Videos</span>
+              <span class="chip" onclick="setCommunityFilter('novel', this)">📖 Novelas</span>
+              <span class="chip" onclick="setCommunityFilter('fav', this)">❤️ Favoritos</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="community-grid" class="grid-3"></div>
+      </section>
+
+      <!-- ==================== PROFILE SCREEN ==================== -->
+      <section class="screen" id="screen-profile">
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="glass-card">
+            <div class="row-between" style="margin-bottom:14px;">
+              <h3 style="margin:0;">👤 Tu Perfil Creativo</h3>
+              <button class="btn-soft" id="btn-auth-toggle" onclick="openModal('auth-modal')">Cambiar Cuenta</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+              <div id="profile-avatar" style="width:64px; height:64px; border-radius:20px; background:var(--accent-grad); display:grid; place-items:center; font-size:1.9rem; box-shadow:var(--glow-shadow);">🦋</div>
+              <div>
+                <div style="font-weight:800; font-size:1.15rem;" id="profile-name">Creador Joy</div>
+                <div class="muted" id="profile-handle">@joycreator</div>
+              </div>
+            </div>
+            <label class="field-label">Nombre visible</label>
+            <input class="input" id="edit-profile-name" style="margin-bottom:10px;" />
+            <label class="field-label">Biografía</label>
+            <input class="input" id="edit-profile-bio" style="margin-bottom:12px;" placeholder="Amo crear historias en 3D y romance..." />
+            <button class="btn-primary" onclick="saveProfileDetails()">Guardar Perfil</button>
+          </div>
+
+          <div class="glass-card">
+            <h3 style="margin-top:0;">🛡️ Privacidad y Respaldo</h3>
+            <p class="muted" style="margin-top:0;">
+              Tus novelas, videos y claves API se guardan localmente en tu navegador. Solo tú decides qué creaciones mostrar en la Comunidad.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div class="row-between">
+                <span>Visibilidad predeterminada</span>
+                <select class="select" id="privacy-default" style="width:auto;" onchange="savePrivacySetting()">
+                  <option value="public">🌐 Pública</option>
+                  <option value="private">🔒 Privada</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+                <button class="btn-soft" onclick="exportAllBackup()">📦 Exportar Respaldo</button>
+                <button class="btn-soft" onclick="document.getElementById('import-backup-input').click()">📥 Importar Respaldo</button>
+                <input type="file" id="import-backup-input" accept="application/json" style="display:none;" onchange="importAllBackup(event)" />
+                <button class="btn-soft btn-danger" onclick="clearAllUserData()">🗑️ Borrar Datos</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h3 style="margin-top:0;">📚 Historial y Biblioteca Completa</h3>
+          <div id="profile-library-grid" class="grid-3"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="bnav-btn active" data-screen="home" onclick="goScreen('home')">
+        <span class="bnav-ico">✨</span><span>Inicio</span>
+      </button>
+      <button class="bnav-btn" data-screen="video" onclick="goScreen('video')">
+        <span class="bnav-ico">🎬</span><span>Video</span>
+      </button>
+      <button class="bnav-btn" data-screen="novels" onclick="goScreen('novels')">
+        <span class="bnav-ico">📖</span><span>Novelas</span>
+      </button>
+      <button class="bnav-btn" data-screen="community" onclick="goScreen('community')">
+        <span class="bnav-ico">🌐</span><span>Social</span>
+      </button>
+      <button class="bnav-btn" data-screen="profile" onclick="goScreen('profile')">
+        <span class="bnav-ico">👤</span><span>Perfil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: AI SETTINGS ==================== -->
+  <div class="modal-backdrop" id="ai-modal" onclick="if(event.target===this) closeModal('ai-modal')">
+    <div class="modal-card">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="margin:0;">⚡ Conexión Real con IA</h3>
+        <button class="icon-btn" onclick="closeModal('ai-modal')">✕</button>
+      </div>
+      <p class="muted" style="margin-top:0;">
+        JOY AI se conecta directamente a APIs reales. Sin clave usa un fallback gratuito comunitario (puede tener límites). Para velocidad y estabilidad gratis, obtén tu clave en <b>aistudio.google.com</b>.
+      </p>
+
+      <label class="field-label">Proveedor de Texto / Guiones / Novelas</label>
+      <select class="select" id="cfg-provider" style="margin-bottom:10px;">
+        <option value="gemini">Google Gemini (Gratis en AI Studio - Recomendado)</option>
+        <option value="pollinations">Pollinations Free (Sin clave, límite comunitario)</option>
+        <option value="openai_compat">OpenAI / Groq Compatible</option>
+      </select>
+
+      <label class="field-label">Gemini API Key (Gratis, guardada solo en tu navegador)</label>
+      <input class="input" type="password" id="cfg-gemini-key" placeholder="AIzaSy..." style="margin-bottom:10px;" />
+
+      <label class="field-label">Modelo Gemini</label>
+      <select class="select" id="cfg-gemini-model" style="margin-bottom:10px;">
+        <option value="gemini-3.8-flash">gemini-3.8-flash (Recomendado)</option>
+        <option value="gemini-3.6-flash">gemini-3.6-flash (Equilibrado)</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Ultra rápido)</option>
+      </select>
+
+      <details style="margin-bottom:14px;">
+        <summary style="cursor:pointer; font-weight:700; font-size:0.84rem; color:var(--lavender);">🔧 Opciones Avanzadas / APIs de Pago</summary>
+        <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+          <label class="field-label">Endpoint OpenAI / Groq Compatible</label>
+          <input class="input" id="cfg-openai-url" value="https://api.groq.com/openai/v1/chat/completions" />
+          <label class="field-label">API Key OpenAI / Groq</label>
+          <input class="input" type="password" id="cfg-openai-key" placeholder="gsk_... o sk-..." />
+          <label class="field-label">ElevenLabs API Key (Opcional: voz neuronal dentro del video exportado)</label>
+          <input class="input" type="password" id="cfg-eleven-key" placeholder="xi-api-key..." />
+        </div>
+      </details>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn-soft" onclick="testAIConnection()">🧪 Probar Conexión</button>
+        <button class="btn-primary" onclick="saveAIConfig()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AUTH ==================== -->
+  <div class="modal-backdrop" id="auth-modal" onclick="if(event.target===this) closeModal('auth-modal')">
+    <div class="modal-card">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="margin:0;">🔐 Cuenta JOY AI</h3>
+        <button class="icon-btn" onclick="closeModal('auth-modal')">✕</button>
+      </div>
+      <p class="muted">Inicia sesión o registra un perfil local (listo para conectar Supabase Auth en producción).</p>
+      <label class="field-label">Nombre de usuario</label>
+      <input class="input" id="auth-name" placeholder="Ej: Sofia Morales" style="margin-bottom:10px;" />
+      <label class="field-label">Handle (@)</label>
+      <input class="input" id="auth-handle" placeholder="@sofia3d" style="margin-bottom:10px;" />
+      <label class="field-label">Avatar Emoji</label>
+      <select class="select" id="auth-avatar" style="margin-bottom:14px;">
+        <option value="🦋">🦋 Mariposa Lavanda</option>
+        <option value="🚀">🚀 Explorador 3D</option>
+        <option value="🌸">🌸 Sakura Pop</option>
+        <option value="👑">👑 Corona Violeta</option>
+        <option value="🦊">🦊 Zorro Neón</option>
+      </select>
+      <button class="btn-primary" style="width:100%;" onclick="signInLocal()">Entrar a JOY AI</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    /* ==========================================================================
+       1. STATE & STORAGE
+       ========================================================================== */
+    const STORAGE_KEY = 'joy_ai_v1_state';
+
+    const defaultState = {
+      theme: 'dark',
+      aiConfig: {
+        provider: 'gemini',
+        geminiKey: '',
+        geminiModel: 'gemini-3.8-flash',
+        openaiUrl: 'https://api.groq.com/openai/v1/chat/completions',
+        openaiKey: '',
+        elevenKey: ''
+      },
+      user: {
+        name: 'Creador Joy',
+        handle: '@joycreator',
+        avatar: '🦋',
+        bio: 'Creando universos 3D y novelas interactivas en JOY AI',
+        privacyDefault: 'public'
+      },
+      favorites: ['seed-v1', 'seed-n1'],
+      videos: [],
+      novels: []
+    };
+
+    const communitySeeds = [
+      {
+        id: 'seed-v1', type: 'video', title: 'Cita en la Ciudad Neón', author: '@valeria_3d', genre: 'Romance 3D', likes: 142,
+        public: true,
+        data: {
+          title: 'Cita en la Ciudad Neón', music: 'synth', subtitles: 'on',
+          characters: [
+            { id: 'c1', name: 'Valeria', skin: '#f5cfa0', shirt: '#a855f7', pants: '#1e1b4b', accessory: 'headphones', pitch: 1.25 },
+            { id: 'c2', name: 'Kael', skin: '#e0ac69', shirt: '#f472b6', pants: '#0f172a', accessory: 'glasses', pitch: 0.92 }
+          ],
+          scenes: [
+            { scenario: 'neon', speaker: 0, emotion: 'happy', action: 'wave', dialogue: '¡Kael! Pensé que no llegarías al festival neón.', duration: 4 },
+            { scenario: 'neon', speaker: 1, emotion: 'love', action: 'talk', dialogue: 'Nunca me perdería una noche contigo bajo estas luces.', duration: 4 }
+          ]
+        }
+      },
+      {
+        id: 'seed-n1', type: 'novel', title: 'El Secreto del Jardín Violeta', author: '@lucas_writes', genre: 'Fantasía', likes: 218,
+        public: true,
+        data: {
+          id: 'seed-n1', title: 'El Secreto del Jardín Violeta', genre: 'Fantasía',
+          premise: 'Un relojero descubre un jardín escondido donde cada flor guarda un recuerdo robado.',
+          characters: ['Elena — Curiosa aprendiz de alquimia', 'Dorian — Guardián inmortal del jardín'],
+          coverUrl: '',
+          chapters: [{
+            num: 1, title: 'La Puerta de Cristal',
+            text: 'La niebla lavanda cubría los adoquines cuando Elena giró la llave plateada. Al otro lado, las rosas brillaban con luz propia, susurrando nombres que nadie había pronunciado en siglos. Dorian emergió entre los arcos de piedra, observándola con ojos dorados.',
+            choices: ['Preguntar a Dorian por la flor azul', 'Tomar una rosa en secreto', 'Cerrar la puerta y huir']
+          }],
+          chatHistory: {}
+        }
+      }
+    ];
+
+    let appState = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...structuredClone(defaultState),
+          ...parsed,
+          aiConfig: { ...defaultState.aiConfig, ...(parsed.aiConfig || {}) },
+          user: { ...defaultState.user, ...(parsed.user || {}) }
+        };
+        // Migrate retired model strings automatically
+        if (merged.aiConfig.geminiModel === 'gemini-2.5-flash') {
+          merged.aiConfig.geminiModel = 'gemini-3.8-flash';
+        }
+        return merged;
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('LocalStorage error:', e);
+        showToast('⚠️ Memoria local llena. Exporta un respaldo o elimina proyectos antiguos.');
+      }
+    }
+
+    // Adapter stub for Phase 2 commercial backend (Runway / Kling / Luma)
+    window.PaidVideoEngineAdapter = {
+      async generatePhotorealisticVideo() {
+        throw new Error('Conecta un backend proxy con Runway Gen-4 o Luma Dream Machine API para video cinemático.');
+      }
+    };
+
+    /* ==========================================================================
+       2. REAL AI SERVICE + ROBUST JSON PARSING + IMAGE COMPRESSION
+       ========================================================================== */
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 25000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function callAIText(systemPrompt, userPrompt, expectJSON = false) {
+      const cfg = appState.aiConfig;
+
+      // 1) Google Gemini
+      if (cfg.provider === 'gemini' && cfg.geminiKey.trim()) {
+        const model = cfg.geminiModel || 'gemini-3.8-flash';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.geminiKey.trim())}`;
+        const body = {
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+          generationConfig: {
+            temperature: 0.85,
+            ...(expectJSON ? { responseMimeType: 'application/json' } : {})
+          }
+        };
+        const res = await fetchWithTimeout(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        }, 30000);
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err?.error?.message || `Error Gemini HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) throw new Error('Gemini no devolvió contenido.');
+        return text;
+      }
+
+      // 2) OpenAI / Groq Compatible
+      if (cfg.provider === 'openai_compat' && cfg.openaiKey.trim()) {
+        const res = await fetchWithTimeout(cfg.openaiUrl.trim(), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${cfg.openaiKey.trim()}`
+          },
+          body: JSON.stringify({
+            model: cfg.openaiUrl.includes('groq') ? 'llama-3.3-70b-versatile' : 'gpt-4o-mini',
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ],
+            temperature: 0.85
+          })
+        }, 30000);
+        if (!res.ok) throw new Error(`Error API HTTP ${res.status}`);
+        const data = await res.json();
+        const content = data?.choices?.[0]?.message?.content;
+        if (!content) throw new Error('La API no devolvió texto.');
+        return content;
+      }
+
+      // 3) Pollinations Free Text Fallback
+      try {
+        const fullPrompt = `${systemPrompt}\n\nUsuario: ${userPrompt}`;
+        const url = `https://text.pollinations.ai/${encodeURIComponent(fullPrompt)}?model=openai`;
+        const res = await fetchWithTimeout(url, {}, 25000);
+        if (res.ok) {
+          const txt = await res.text();
+          if (txt && txt.length > 5 && !txt.includes('<!DOCTYPE')) return txt;
+        }
+      } catch (e) {
+        console.warn('Pollinations fallback error:', e);
+      }
+
+      throw new Error('Configura tu API Key gratuita de Google Gemini en "IA Config" para generar contenido sin límites.');
+    }
+
+    function extractFirstJSONBlock(raw) {
+      const cleaned = String(raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+      const firstObj = cleaned.indexOf('{');
+      const firstArr = cleaned.indexOf('[');
+      let start = -1;
+      if (firstObj !== -1 && firstArr !== -1) start = Math.min(firstObj, firstArr);
+      else start = Math.max(firstObj, firstArr);
+
+      if (start === -1) return JSON.parse(cleaned);
+
+      const openChar = cleaned[start];
+      const closeChar = openChar === '{' ? '}' : ']';
+      let depth = 0;
+      let inString = false;
+      let escaped = false;
+
+      for (let i = start; i < cleaned.length; i++) {
+        const ch = cleaned[i];
+        if (escaped) { escaped = false; continue; }
+        if (ch === '\\' && inString) { escaped = true; continue; }
+        if (ch === '"') { inString = !inString; continue; }
+        if (inString) continue;
+        if (ch === openChar) depth++;
+        else if (ch === closeChar) {
+          depth--;
+          if (depth === 0) {
+            const candidate = cleaned.slice(start, i + 1).replace(/,\s*([}\]])/g, '$1');
+            return JSON.parse(candidate);
+          }
+        }
+      }
+      return JSON.parse(cleaned.slice(start));
+    }
+
+    function compressImageBlobToJpeg(blob, maxW = 320, maxH = 426) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const objUrl = URL.createObjectURL(blob);
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = maxW; c.height = maxH;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, maxW, maxH);
+          URL.revokeObjectURL(objUrl);
+          resolve(c.toDataURL('image/jpeg', 0.8));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          resolve(null);
+        };
+        img.src = objUrl;
+      });
+    }
+
+    function buildProceduralCover(title, genre) {
+      const c = document.createElement('canvas');
+      c.width = 320; c.height = 426;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 320, 426);
+      grad.addColorStop(0, '#2e1065');
+      grad.addColorStop(0.5, '#7c3aed');
+      grad.addColorStop(1, '#f472b6');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 320, 426);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.beginPath(); ctx.arc(160, 140, 74, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(253,244,255,0.9)';
+      for (let i = 0; i < 32; i++) {
+        const x = (Math.sin(i * 99) * 0.5 + 0.5) * 320;
+        const y = (Math.cos(i * 47) * 0.5 + 0.5) * 280;
+        ctx.beginPath(); ctx.arc(x, y, (i % 2) + 1, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(12,8,22,0.6)';
+      ctx.fillRect(0, 285, 320, 141);
+      ctx.fillStyle = '#f9a8d4';
+      ctx.font = 'bold 14px Outfit, sans-serif';
+      ctx.fillText(String(genre || 'NOVELA').toUpperCase(), 22, 315);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 23px Outfit, sans-serif';
+      wrapCanvasText(ctx, title, 22, 348, 276, 28);
+      return c.toDataURL('image/jpeg', 0.82);
+    }
+
+    async function generateCoverImage(title, genre, premise) {
+      const prompt = encodeURIComponent(`book cover illustration, ${genre}, ${title}, ${premise.slice(0, 80)}, dreamy lavender violet pink aesthetic, digital art, no text`);
+      const url = `https://image.pollinations.ai/prompt/${prompt}?width=512&height=680&nologo=true&seed=${Math.floor(Math.random() * 9999)}`;
+      try {
+        const res = await fetchWithTimeout(url, {}, 14000);
+        if (res.ok) {
+          const blob = await res.blob();
+          if (blob.type.startsWith('image/')) {
+            const compressed = await compressImageBlobToJpeg(blob);
+            if (compressed) return compressed;
+          }
+        }
+      } catch {}
+      return buildProceduralCover(title, genre);
+    }
+
+    /* ==========================================================================
+       3. AUDIO ENGINE (Web Audio + KeepAlive + SFX + TTS)
+       ========================================================================== */
+    const AudioEngine = {
+      ctx: null,
+      dest: null,
+      masterGain: null,
+      musicTimer: null,
+      keepAliveOsc: null,
+
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AC();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.35;
+          this.dest = this.ctx.createMediaStreamDestination();
+          this.masterGain.connect(this.ctx.destination);
+          this.masterGain.connect(this.dest);
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      },
+
+      startKeepAlive() {
+        this.init();
+        this.stopKeepAlive();
+        // Tiny silent stream keeps MediaRecorder audio frames consistent even with music="none"
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0.0001;
+        osc.connect(gain);
+        gain.connect(this.dest);
+        osc.start();
+        this.keepAliveOsc = { osc, gain };
+      },
+
+      stopKeepAlive() {
+        if (this.keepAliveOsc) {
+          try { this.keepAliveOsc.osc.stop(); this.keepAliveOsc.osc.disconnect(); } catch {}
+          this.keepAliveOsc = null;
+        }
+      },
+
+      playNote(freq, dur = 0.4, type = 'sine', vol = 0.14) {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(vol, this.ctx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start();
+        osc.stop(this.ctx.currentTime + dur + 0.02);
+      },
+
+      playPopSFX() {
+        this.init();
+        this.playNote(520, 0.09, 'triangle', 0.12);
+        setTimeout(() => this.playNote(760, 0.08, 'sine', 0.09), 50);
+      },
+
+      startMusic(style) {
+        this.stopMusic();
+        if (!style || style === 'none') return;
+        this.init();
+        const scales = {
+          lofi: [261.63, 311.13, 392.00, 466.16, 523.25],
+          synth: [220.00, 261.63, 329.63, 392.00, 440.00, 523.25],
+          mystery: [196.00, 207.65, 293.66, 311.13, 392.00]
+        };
+        const notes = scales[style] || scales.lofi;
+        let step = 0;
+        const tempo = style === 'synth' ? 320 : 520;
+        this.musicTimer = setInterval(() => {
+          const n = notes[(step * 3 + (step % 2)) % notes.length];
+          this.playNote(n, style === 'lofi' ? 0.85 : 0.35, style === 'synth' ? 'sawtooth' : 'sine', style === 'synth' ? 0.05 : 0.12);
+          if (step % 4 === 0) this.playNote(notes[0] / 2, 0.9, 'triangle', 0.14);
+          step++;
+        }, tempo);
+      },
+
+      stopMusic() {
+        if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+      },
+
+      async speakLine(text, pitch = 1.0) {
+        const elevenKey = appState.aiConfig.elevenKey?.trim();
+        if (elevenKey) {
+          try {
+            this.init();
+            const voiceId = pitch > 1.05 ? '21m00Tcm4TlvDq8ikWAM' : 'TxGEqnHWrfWFTfGW9XjX';
+            const res = await fetchWithTimeout(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+              method: 'POST',
+              headers: { 'xi-api-key': elevenKey, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text, model_id: 'eleven_multilingual_v2' })
+            }, 12000);
+            if (res.ok) {
+              const buf = await res.arrayBuffer();
+              const audioBuf = await this.ctx.decodeAudioData(buf);
+              const src = this.ctx.createBufferSource();
+              src.buffer = audioBuf;
+              src.connect(this.masterGain);
+              src.start();
+              return;
+            }
+          } catch (e) { console.warn('ElevenLabs fallback:', e); }
+        }
+
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'es-ES';
+          utter.pitch = pitch;
+          utter.rate = 1.04;
+          window.speechSynthesis.speak(utter);
+        }
+      },
+
+      stopSpeech() {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    };
+
+    /* ==========================================================================
+       4. JOY VIDEO 3D ENGINE (Three.js + Cached Face Textures + Export)
+       ========================================================================== */
+    let currentVideoProject = structuredClone(communitySeeds[0].data);
+    let activeSceneIndex = 0;
+    let isVideoPlaying = false;
+    let isVideoExporting = false;
+    let playbackToken = 0;
+    const faceTextureCache = {};
+
+    const threeCtx = {
+      renderer: null, scene: null, camera: null,
+      avatars: [], propsGroup: null, floorMesh: null,
+      hudCanvas: null, hudCtx: null,
+      currentSubtitle: '', currentSpeaker: '',
+      animClock: new THREE.Clock(),
+      loopStarted: false
+    };
+
+    function getFaceTexture(emotion = 'happy') {
+      if (faceTextureCache[emotion]) return faceTextureCache[emotion];
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, 128, 128);
+
+      ctx.fillStyle = '#1e1035';
+      ctx.beginPath(); ctx.arc(42, 52, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(86, 52, 8, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(44, 49, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(88, 49, 2.5, 0, Math.PI * 2); ctx.fill();
+
+      if (emotion === 'love' || emotion === 'happy') {
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.55)';
+        ctx.beginPath(); ctx.arc(28, 68, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(100, 68, 9, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.strokeStyle = '#1e1035'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (emotion === 'happy' || emotion === 'love') {
+        ctx.arc(64, 72, 18, 0.15 * Math.PI, 0.85 * Math.PI);
+      } else if (emotion === 'surprised' || emotion === 'scared') {
+        ctx.arc(64, 84, 10, 0, Math.PI * 2);
+      } else {
+        ctx.moveTo(48, 84); ctx.lineTo(80, 84);
+      }
+      ctx.stroke();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      faceTextureCache[emotion] = tex;
+      return tex;
+    }
+
+    function buildRobloxAvatar(charCfg) {
+      const group = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: charCfg.skin, roughness: 0.45 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: charCfg.shirt, roughness: 0.5 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: charCfg.pants, roughness: 0.6 });
+
+      const legGeo = new THREE.BoxGeometry(0.42, 0.9, 0.45);
+      const legL = new THREE.Mesh(legGeo, pantsMat); legL.position.set(-0.24, 0.45, 0);
+      const legR = new THREE.Mesh(legGeo, pantsMat); legR.position.set(0.24, 0.45, 0);
+      group.add(legL, legR);
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.0, 0.5), shirtMat);
+      torso.position.set(0, 1.4, 0);
+      group.add(torso);
+
+      const armGeo = new THREE.BoxGeometry(0.36, 0.92, 0.4);
+      const armLPivot = new THREE.Group(); armLPivot.position.set(-0.7, 1.82, 0);
+      const armL = new THREE.Mesh(armGeo, skinMat); armL.position.y = -0.38;
+      armLPivot.add(armL);
+
+      const armRPivot = new THREE.Group(); armRPivot.position.set(0.7, 1.82, 0);
+      const armR = new THREE.Mesh(armGeo, skinMat); armR.position.y = -0.38;
+      armRPivot.add(armR);
+      group.add(armLPivot, armRPivot);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.72, 0.72), skinMat);
+      head.position.set(0, 2.32, 0);
+      const facePlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.68, 0.64),
+        new THREE.MeshBasicMaterial({ map: getFaceTexture('happy'), transparent: true })
+      );
+      facePlane.position.set(0, 0, 0.37);
+      head.add(facePlane);
+      group.add(head);
+
+      if (charCfg.accessory === 'crown') {
+        const crown = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.36, 5), new THREE.MeshStandardMaterial({ color: '#facc15', emissive: '#ca8a04', emissiveIntensity: 0.3 }));
+        crown.position.set(0, 0.52, 0);
+        head.add(crown);
+      } else if (charCfg.accessory === 'headphones') {
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.06, 8, 18, Math.PI), new THREE.MeshStandardMaterial({ color: '#ec4899', emissive: '#db2777', emissiveIntensity: 0.4 }));
+        band.position.set(0, 0.1, 0);
+        head.add(band);
+      } else if (charCfg.accessory === 'glasses') {
+        const gMat = new THREE.MeshStandardMaterial({ color: '#22d3ee', emissive: '#06b6d4', emissiveIntensity: 0.6 });
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.18, 0.1), gMat);
+        glass.position.set(0, 0.04, 0.38);
+        head.add(glass);
+      }
+
+      group.userData = { legL, legR, armLPivot, armRPivot, head, facePlane, skinMat, shirtMat, pantsMat };
+      return group;
+    }
+
+    function applyScenario3D(type) {
+      if (!threeCtx.scene) return;
+      const { scene, propsGroup } = threeCtx;
+      while (propsGroup.children.length) propsGroup.remove(propsGroup.children[0]);
+
+      const palettes = {
+        neon: { bg: '#0b051d', fog: '#1e0b36', floor: '#1a103d', accent: '#f472b6' },
+        forest: { bg: '#160d2b', fog: '#241447', floor: '#2d1b4e', accent: '#a78bfa' },
+        cafe: { bg: '#2b193d', fog: '#3d2459', floor: '#4c2c69', accent: '#fbcfe8' },
+        mansion: { bg: '#07040f', fog: '#140824', floor: '#160c28', accent: '#8b5cf6' },
+        space: { bg: '#03010a', fog: '#09031c', floor: '#171033', accent: '#38bdf8' }
+      };
+      const p = palettes[type] || palettes.neon;
+      scene.background = new THREE.Color(p.bg);
+      scene.fog = new THREE.FogExp2(p.fog, 0.055);
+      threeCtx.floorMesh.material.color.set(p.floor);
+
+      for (let i = -3; i <= 3; i++) {
+        if (i === 0) continue;
+        const x = i * 2.2;
+        const z = -3.5 - Math.abs(i) * 0.7;
+        if (type === 'neon' || type === 'cafe') {
+          const h = 2.5 + (Math.abs(i) * 1.1);
+          const b = new THREE.Mesh(
+            new THREE.BoxGeometry(1.3, h, 1.3),
+            new THREE.MeshStandardMaterial({ color: '#1e1b4b', emissive: p.accent, emissiveIntensity: 0.25 })
+          );
+          b.position.set(x, h / 2, z);
+          propsGroup.add(b);
+        } else if (type === 'forest') {
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.4, 6), new THREE.MeshStandardMaterial({ color: '#4c1d95' }));
+          trunk.position.set(x, 0.7, z);
+          const leaves = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.1, 7), new THREE.MeshStandardMaterial({ color: '#c084fc', emissive: '#7c3aed', emissiveIntensity: 0.25 }));
+          leaves.position.set(x, 2.1, z);
+          propsGroup.add(trunk, leaves);
+        } else {
+          const crystal = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.6 + (Math.abs(i) % 2) * 0.35),
+            new THREE.MeshStandardMaterial({ color: p.accent, emissive: p.accent, emissiveIntensity: 0.55, wireframe: type === 'space' })
+          );
+          crystal.position.set(x, 1.5 + (i % 2) * 0.5, z);
+          propsGroup.add(crystal);
+        }
+      }
+    }
+
+    function init3DStudio() {
+      const canvas = document.getElementById('video-3d-canvas');
+      const hud = document.getElementById('video-hud-canvas');
+      if (!canvas) return;
+      if (threeCtx.renderer) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(360, 560, false);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(46, 360 / 560, 0.1, 60);
+      camera.position.set(0, 2.2, 6.2);
+
+      scene.add(new THREE.AmbientLight('#e9d5ff', 0.9));
+      const keyLight = new THREE.DirectionalLight('#ffffff', 1.3);
+      keyLight.position.set(3, 6, 5);
+      scene.add(keyLight);
+      const rimLight = new THREE.PointLight('#f472b6', 2.4, 18);
+      rimLight.position.set(-3, 3, -2);
+      scene.add(rimLight);
+
+      const floorMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(32, 32),
+        new THREE.MeshStandardMaterial({ color: '#1a103d', roughness: 0.65 })
+      );
+      floorMesh.rotation.x = -Math.PI / 2;
+      scene.add(floorMesh);
+
+      const grid = new THREE.GridHelper(24, 24, '#c084fc', '#4c1d95');
+      grid.position.y = 0.01;
+      scene.add(grid);
+
+      const propsGroup = new THREE.Group();
+      scene.add(propsGroup);
+
+      hud.width = 540; hud.height = 840;
+      threeCtx.renderer = renderer;
+      threeCtx.scene = scene;
+      threeCtx.camera = camera;
+      threeCtx.floorMesh = floorMesh;
+      threeCtx.propsGroup = propsGroup;
+      threeCtx.hudCanvas = hud;
+      threeCtx.hudCtx = hud.getContext('2d');
+
+      rebuild3DAvatars();
+      applySceneVisuals(0, false);
+      if (!threeCtx.loopStarted) {
+        threeCtx.loopStarted = true;
+        animate3D();
+      }
+    }
+
+    function rebuild3DAvatars() {
+      if (!threeCtx.scene) return;
+      threeCtx.avatars.forEach(a => threeCtx.scene.remove(a));
+      threeCtx.avatars = [];
+      currentVideoProject.characters.forEach((ch, idx) => {
+        const av = buildRobloxAvatar(ch);
+        av.position.set(idx === 0 ? -1.15 : 1.15, 0, 0);
+        av.rotation.y = idx === 0 ? 0.35 : -0.35;
+        threeCtx.scene.add(av);
+        threeCtx.avatars.push(av);
+      });
+    }
+
+    function drawHUD() {
+      const { hudCanvas, hudCtx, currentSubtitle, currentSpeaker } = threeCtx;
+      if (!hudCtx) return;
+      const w = hudCanvas.width, h = hudCanvas.height;
+      hudCtx.clearRect(0, 0, w, h);
+
+      hudCtx.fillStyle = 'rgba(255,255,255,0.55)';
+      hudCtx.font = 'bold 18px Outfit, sans-serif';
+      hudCtx.fillText('JOY AI 3D', w - 110, 36);
+
+      if (currentVideoProject.subtitles === 'off' || !currentSubtitle) return;
+
+      const boxW = w - 56;
+      const boxX = 28;
+      const boxY = h - 185;
+      hudCtx.fillStyle = 'rgba(15, 9, 30, 0.8)';
+      roundRect(hudCtx, boxX, boxY, boxW, 140, 22);
+      hudCtx.fill();
+      hudCtx.strokeStyle = 'rgba(192, 132, 252, 0.7)';
+      hudCtx.lineWidth = 2.5;
+      hudCtx.stroke();
+
+      hudCtx.fillStyle = '#f472b6';
+      roundRect(hudCtx, boxX + 18, boxY - 16, 160, 30, 12);
+      hudCtx.fill();
+      hudCtx.fillStyle = '#ffffff';
+      hudCtx.font = 'bold 16px Outfit, sans-serif';
+      hudCtx.fillText((currentSpeaker || 'Personaje').slice(0, 14), boxX + 30, boxY + 5);
+
+      hudCtx.fillStyle = '#faf5ff';
+      hudCtx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      wrapCanvasText(hudCtx, currentSubtitle, boxX + 20, boxY + 46, boxW - 40, 29);
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (!threeCtx.renderer) return;
+      const t = threeCtx.animClock.getElapsedTime();
+      const sc = currentVideoProject.scenes[activeSceneIndex] || {};
+
+      threeCtx.camera.position.x = Math.sin(t * 0.65) * 0.45;
+      threeCtx.camera.lookAt(0, 1.45, 0);
+
+      threeCtx.avatars.forEach((av, idx) => {
+        const isSpeaking = isVideoPlaying && sc.speaker === idx;
+        const { armLPivot, armRPivot, legL, legR, head } = av.userData;
+        av.position.y = isSpeaking && sc.action === 'celebrate'
+          ? Math.abs(Math.sin(t * 7)) * 0.45
+          : Math.sin(t * 2 + idx) * 0.04;
+
+        if (isSpeaking) {
+          armLPivot.rotation.x = Math.sin(t * 7) * 0.55;
+          armRPivot.rotation.x = -Math.sin(t * 7) * 0.55;
+          head.rotation.z = Math.sin(t * 4) * 0.08;
+          armRPivot.rotation.z = sc.action === 'wave' ? 2.2 + Math.sin(t * 8) * 0.35 : 0;
+        } else {
+          armLPivot.rotation.x *= 0.9; armRPivot.rotation.x *= 0.9; armRPivot.rotation.z = 0;
+          head.rotation.z *= 0.9;
+        }
+
+        if (isSpeaking && sc.action === 'walk') {
+          legL.rotation.x = Math.sin(t * 6) * 0.45;
+          legR.rotation.x = -Math.sin(t * 6) * 0.45;
+        } else {
+          legL.rotation.x *= 0.9; legR.rotation.x *= 0.9;
+        }
+      });
+
+      threeCtx.renderer.render(threeCtx.scene, threeCtx.camera);
+      drawHUD();
+    }
+
+    function applySceneVisuals(index, rebuildList = false) {
+      activeSceneIndex = Math.max(0, Math.min(index, currentVideoProject.scenes.length - 1));
+      const sc = currentVideoProject.scenes[activeSceneIndex];
+      if (!sc) return;
+
+      applyScenario3D(sc.scenario);
+      const speakerObj = currentVideoProject.characters[sc.speaker] || currentVideoProject.characters[0];
+      threeCtx.currentSpeaker = speakerObj?.name || 'Personaje';
+      threeCtx.currentSubtitle = sc.dialogue || '';
+
+      if (threeCtx.avatars[sc.speaker]) {
+        threeCtx.avatars[sc.speaker].userData.facePlane.material.map = getFaceTexture(sc.emotion);
+        threeCtx.avatars[sc.speaker].userData.facePlane.material.needsUpdate = true;
+      }
+
+      if (rebuildList) {
+        renderScenesEditor();
+      } else {
+        document.querySelectorAll('#scenes-list .scene-item').forEach((el, idx) => {
+          el.classList.toggle('playing', idx === activeSceneIndex);
+        });
+      }
+    }
+
+    window.togglePlayVideo = async function() {
+      if (isVideoPlaying) { stopPlayback(); return; }
+      if (!currentVideoProject.scenes.length) return showToast('Agrega al menos una escena');
+
+      const myToken = ++playbackToken;
+      isVideoPlaying = true;
+      document.getElementById('btn-play-video').innerText = '⏹ Detener';
+      document.getElementById('stage-status').innerText = '▶️ Reproduciendo...';
+      AudioEngine.startMusic(currentVideoProject.music);
+
+      try {
+        for (let i = 0; i < currentVideoProject.scenes.length; i++) {
+          if (!isVideoPlaying || playbackToken !== myToken) break;
+          const sc = currentVideoProject.scenes[i];
+          applySceneVisuals(i, false);
+          AudioEngine.playPopSFX();
+          const char = currentVideoProject.characters[sc.speaker] || currentVideoProject.characters[0];
+          AudioEngine.speakLine(sc.dialogue, char?.pitch || 1);
+          await sleep((sc.duration || 4) * 1000);
+        }
+      } finally {
+        if (playbackToken === myToken) stopPlayback();
+      }
+    };
+
+    function stopPlayback() {
+      playbackToken++;
+      isVideoPlaying = false;
+      AudioEngine.stopSpeech();
+      AudioEngine.stopMusic();
+      AudioEngine.stopKeepAlive();
+      const playBtn = document.getElementById('btn-play-video');
+      const status = document.getElementById('stage-status');
+      if (playBtn) playBtn.innerText = '▶️ Reproducir';
+      if (status) status.innerText = 'Vista Previa 3D';
+      document.querySelectorAll('#scenes-list .scene-item').forEach((el, idx) => {
+        el.classList.toggle('playing', idx === activeSceneIndex);
+      });
+    }
+
+    window.exportRealVideo = async function() {
+      if (isVideoExporting) return;
+      if (!currentVideoProject.scenes.length) return showToast('No hay escenas para exportar');
+      if (typeof MediaRecorder === 'undefined') return showToast('Tu navegador no soporta grabación MediaRecorder.');
+
+      stopPlayback();
+      const myToken = ++playbackToken;
+      isVideoExporting = true;
+      isVideoPlaying = true;
+
+      const btn = document.getElementById('btn-export-video');
+      const prog = document.getElementById('export-progress');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Renderizando...';
+
+      let pumpRaf = 0;
+      let recorder = null;
+
+      try {
+        AudioEngine.startKeepAlive();
+        AudioEngine.startMusic(currentVideoProject.music);
+
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = 540; exportCanvas.height = 840;
+        const exCtx = exportCanvas.getContext('2d');
+
+        const videoStream = exportCanvas.captureStream(30);
+        const combined = new MediaStream([
+          ...videoStream.getVideoTracks(),
+          ...AudioEngine.dest.stream.getAudioTracks()
+        ]);
+
+        const mimeCandidates = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+        const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        const chunks = [];
+
+        recorder = new MediaRecorder(combined, mimeType ? { mimeType } : {});
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        const stopPromise = new Promise(resolve => { recorder.onstop = resolve; });
+
+        const c3d = document.getElementById('video-3d-canvas');
+        const chud = document.getElementById('video-hud-canvas');
+
+        const pumpLoop = () => {
+          if (!isVideoExporting) return;
+          exCtx.drawImage(c3d, 0, 0, 540, 840);
+          exCtx.drawImage(chud, 0, 0, 540, 840);
+          pumpRaf = requestAnimationFrame(pumpLoop);
+        };
+
+        recorder.start(250);
+        pumpLoop();
+
+        for (let i = 0; i < currentVideoProject.scenes.length; i++) {
+          if (playbackToken !== myToken) break;
+          prog.innerText = `🎬 Grabando escena ${i + 1} de ${currentVideoProject.scenes.length}...`;
+          const sc = currentVideoProject.scenes[i];
+          applySceneVisuals(i, false);
+          AudioEngine.playPopSFX();
+          const char = currentVideoProject.characters[sc.speaker] || currentVideoProject.characters[0];
+          AudioEngine.speakLine(sc.dialogue, char?.pitch || 1);
+          await sleep((sc.duration || 4) * 1000);
+        }
+
+        isVideoExporting = false;
+        cancelAnimationFrame(pumpRaf);
+        if (recorder.state !== 'inactive') {
+          recorder.stop();
+          await stopPromise;
+        }
+
+        const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+        if (blob.size > 0) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const ext = (mimeType || '').includes('mp4') ? 'mp4' : 'webm';
+          a.href = url;
+          a.download = `${(currentVideoProject.title || 'joy-ai-video').replace(/\s+/g, '_')}.${ext}`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          prog.innerText = `✅ ¡Video descargado (${(blob.size / 1024 / 1024).toFixed(2)} MB)!`;
+          showToast('🎉 Video exportado con éxito');
+        } else {
+          prog.innerText = '⚠️ No se capturaron frames de video.';
+        }
+      } catch (e) {
+        console.error(e);
+        prog.innerText = '❌ Error al exportar video.';
+        showToast('Error al exportar: ' + e.message);
+      } finally {
+        isVideoExporting = false;
+        cancelAnimationFrame(pumpRaf);
+        stopPlayback();
+        btn.disabled = false;
+        btn.innerText = '⬇️ Exportar Video';
+      }
+    };
+
+    /* ==========================================================================
+       5. VIDEO EDITOR UI & AI SCRIPT GENERATOR
+       ========================================================================== */
+    window.setVideoPrompt = (txt) => { document.getElementById('video-prompt').value = txt; };
+
+    window.generateVideoScriptAI = async function() {
+      const prompt = document.getElementById('video-prompt').value.trim();
+      if (!prompt) return showToast('Escribe una idea para generar el video');
+      const btn = document.getElementById('btn-gen-script');
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Creando Guion...';
+
+      const sys = `Eres guionista de videos animados 3D estilo Roblox en español. Devuelve ÚNICAMENTE JSON válido con formato:
+      {"title":"Título corto","music":"lofi|synth|mystery","scenes":[{"scenario":"neon|forest|cafe|mansion|space","speaker":0,"emotion":"happy|love|surprised|scared|neutral","action":"talk|wave|celebrate|walk","dialogue":"frase corta de máximo 18 palabras","duration":4}]}. Crea entre 3 y 5 escenas alternando speaker 0 (${currentVideoProject.characters[0].name}) y speaker 1 (${currentVideoProject.characters[1].name}).`;
+
+      try {
+        const raw = await callAIText(sys, `Idea de historia: ${prompt}`, true);
+        const parsed = extractFirstJSONBlock(raw);
+        if (parsed.scenes?.length) {
+          currentVideoProject.title = parsed.title || prompt.slice(0, 32);
+          currentVideoProject.music = ['lofi','synth','mystery','none'].includes(parsed.music) ? parsed.music : 'lofi';
+          currentVideoProject.scenes = parsed.scenes.map(s => ({
+            scenario: ['neon','forest','cafe','mansion','space'].includes(s.scenario) ? s.scenario : 'neon',
+            speaker: Number(s.speaker) === 1 ? 1 : 0,
+            emotion: ['happy','love','surprised','scared','neutral'].includes(s.emotion) ? s.emotion : 'happy',
+            action: ['talk','wave','celebrate','walk'].includes(s.action) ? s.action : 'talk',
+            dialogue: String(s.dialogue || '...'),
+            duration: Math.max(2, Math.min(8, Number(s.duration) || 4))
+          }));
+          document.getElementById('video-title').value = currentVideoProject.title;
+          document.getElementById('video-music-style').value = currentVideoProject.music;
+          applySceneVisuals(0, true);
+          showToast('✨ Guion 3D generado por IA');
+        }
+      } catch (e) {
+        showToast(e.message);
+        openModal('ai-modal');
+      } finally {
+        btn.disabled = false; btn.innerText = '⚡ Generar Escenas IA';
+      }
+    };
+
+    window.switchVideoTab = function(tab, el) {
+      document.querySelectorAll('#screen-video .tab-pill').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      ['scenes', 'chars', 'audio'].forEach(t => {
+        document.getElementById(`vtab-${t}`).style.display = t === tab ? 'block' : 'none';
+      });
+    };
+
+    window.addVideoScene = function() {
+      currentVideoProject.scenes.push({
+        scenario: 'neon', speaker: currentVideoProject.scenes.length % 2,
+        emotion: 'happy', action: 'talk', dialogue: '¡Nueva escena en JOY AI!', duration: 4
+      });
+      applySceneVisuals(currentVideoProject.scenes.length - 1, true);
+    };
+
+    function renderScenesEditor() {
+      const box = document.getElementById('scenes-list');
+      if (!box) return;
+      box.innerHTML = currentVideoProject.scenes.map((sc, i) => `
+        <div class="scene-item ${i === activeSceneIndex ? 'playing' : ''}" onclick="applySceneFromUI(${i})">
+          <div class="row-between">
+            <strong>Escena ${i + 1}</strong>
+            <div style="display:flex; gap:6px;">
+              <select class="select" style="padding:4px 8px; font-size:0.76rem; width:auto;" onclick="event.stopPropagation()" onchange="updateScene(${i},'scenario',this.value)">
+                <option value="neon" ${sc.scenario==='neon'?'selected':''}>🌆 Ciudad Neón</option>
+                <option value="forest" ${sc.scenario==='forest'?'selected':''}>🌲 Bosque Lavanda</option>
+                <option value="cafe" ${sc.scenario==='cafe'?'selected':''}>☕ Cafetería Pastel</option>
+                <option value="mansion" ${sc.scenario==='mansion'?'selected':''}>🏰 Mansión</option>
+                <option value="space" ${sc.scenario==='space'?'selected':''}>🚀 Espacio</option>
+              </select>
+              <button class="icon-btn" style="width:28px;height:28px;" onclick="event.stopPropagation(); removeScene(${i})">🗑️</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+            <select class="select" style="padding:6px; font-size:0.76rem;" onclick="event.stopPropagation()" onchange="updateScene(${i},'speaker',Number(this.value))">
+              ${currentVideoProject.characters.map((c, ci) => `<option value="${ci}" ${sc.speaker===ci?'selected':''}>${escapeHtml(c.name)}</option>`).join('')}
+            </select>
+            <select class="select" style="padding:6px; font-size:0.76rem;" onclick="event.stopPropagation()" onchange="updateScene(${i},'emotion',this.value)">
+              <option value="happy" ${sc.emotion==='happy'?'selected':''}>😊 Feliz</option>
+              <option value="love" ${sc.emotion==='love'?'selected':''}>😍 Enamorado</option>
+              <option value="surprised" ${sc.emotion==='surprised'?'selected':''}>😲 Sorprendido</option>
+              <option value="scared" ${sc.emotion==='scared'?'selected':''}>😱 Asustado</option>
+              <option value="neutral" ${sc.emotion==='neutral'?'selected':''}>😐 Serio</option>
+            </select>
+            <select class="select" style="padding:6px; font-size:0.76rem;" onclick="event.stopPropagation()" onchange="updateScene(${i},'action',this.value)">
+              <option value="talk" ${sc.action==='talk'?'selected':''}>💬 Hablar</option>
+              <option value="wave" ${sc.action==='wave'?'selected':''}>👋 Saludar</option>
+              <option value="celebrate" ${sc.action==='celebrate'?'selected':''}>🎉 Saltar</option>
+              <option value="walk" ${sc.action==='walk'?'selected':''}>🚶 Caminar</option>
+            </select>
+          </div>
+          <input class="input" style="padding:8px 10px; font-size:0.84rem;" value="${escapeHtml(sc.dialogue)}" onclick="event.stopPropagation(); applySceneVisuals(${i}, false)" oninput="updateScene(${i},'dialogue',this.value)" />
+        </div>
+      `).join('');
+    }
+
+    window.applySceneFromUI = (i) => applySceneVisuals(i, false);
+    window.applySceneVisuals = applySceneVisuals;
+
+    window.updateScene = (i, key, val) => {
+      currentVideoProject.scenes[i][key] = val;
+      if (i === activeSceneIndex) applySceneVisuals(i, false);
+    };
+
+    window.removeScene = (i) => {
+      if (currentVideoProject.scenes.length <= 1) return showToast('Debe existir al menos 1 escena');
+      currentVideoProject.scenes.splice(i, 1);
+      applySceneVisuals(Math.max(0, i - 1), true);
+    };
+
+    function renderCharCustomizer() {
+      const grid = document.getElementById('char-customizer-grid');
+      if (!grid) return;
+      grid.innerHTML = currentVideoProject.characters.map((ch, idx) => `
+        <div class="glass-card" style="padding:14px;">
+          <h4 style="margin:0 0 10px;">Personaje ${idx + 1}</h4>
+          <label class="field-label">Nombre</label>
+          <input class="input" style="margin-bottom:8px;" value="${escapeHtml(ch.name)}" oninput="updateChar(${idx},'name',this.value)" />
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div><label class="field-label">Piel</label><input type="color" class="input" style="padding:2px;height:36px;" value="${ch.skin}" oninput="updateChar(${idx},'skin',this.value)" /></div>
+            <div><label class="field-label">Camisa</label><input type="color" class="input" style="padding:2px;height:36px;" value="${ch.shirt}" oninput="updateChar(${idx},'shirt',this.value)" /></div>
+            <div><label class="field-label">Pantalón</label><input type="color" class="input" style="padding:2px;height:36px;" value="${ch.pants}" oninput="updateChar(${idx},'pants',this.value)" /></div>
+          </div>
+          <label class="field-label">Accesorio 3D</label>
+          <select class="select" style="margin-bottom:8px;" onchange="updateChar(${idx},'accessory',this.value)">
+            <option value="none" ${ch.accessory==='none'?'selected':''}>Ninguno</option>
+            <option value="crown" ${ch.accessory==='crown'?'selected':''}>👑 Corona</option>
+            <option value="headphones" ${ch.accessory==='headphones'?'selected':''}>🎧 Audífonos</option>
+            <option value="glasses" ${ch.accessory==='glasses'?'selected':''}>🕶️ Lentes Neón</option>
+          </select>
+          <label class="field-label">Tono de Voz (<span id="pitch-val-${idx}">${ch.pitch}</span>)</label>
+          <input type="range" min="0.7" max="1.5" step="0.05" value="${ch.pitch}" style="width:100%;" oninput="updateChar(${idx},'pitch',Number(this.value))" />
+        </div>
+      `).join('');
+    }
+
+    window.updateChar = (idx, key, val) => {
+      currentVideoProject.characters[idx][key] = val;
+      const av = threeCtx.avatars[idx];
+      if (av && (key === 'skin' || key === 'shirt' || key === 'pants')) {
+        if (key === 'skin') av.userData.skinMat.color.set(val);
+        if (key === 'shirt') av.userData.shirtMat.color.set(val);
+        if (key === 'pants') av.userData.pantsMat.color.set(val);
+      } else if (key === 'accessory') {
+        rebuild3DAvatars();
+      } else if (key === 'pitch') {
+        const lbl = document.getElementById(`pitch-val-${idx}`);
+        if (lbl) lbl.innerText = val;
+      } else if (key === 'name') {
+        renderScenesEditor();
+        if (currentVideoProject.scenes[activeSceneIndex]?.speaker === idx) {
+          threeCtx.currentSpeaker = val;
+        }
+      }
+    };
+
+    window.updateVideoMeta = () => {
+      currentVideoProject.title = document.getElementById('video-title').value;
+      currentVideoProject.music = document.getElementById('video-music-style').value;
+      currentVideoProject.subtitles = document.getElementById('video-subtitles-mode').value;
+    };
+
+    window.saveCurrentVideoProject = () => {
+      updateVideoMeta();
+      const id = currentVideoProject.id || 'vid-' + Date.now();
+      currentVideoProject.id = id;
+      const item = {
+        id, type: 'video', title: currentVideoProject.title || 'Video 3D',
+        author: appState.user.handle, genre: 'Animación 3D',
+        public: appState.user.privacyDefault === 'public',
+        likes: 1, updatedAt: Date.now(), data: structuredClone(currentVideoProject)
+      };
+      const idx = appState.videos.findIndex(v => v.id === id);
+      if (idx >= 0) appState.videos[idx] = item; else appState.videos.unshift(item);
+      saveState();
+      renderLibraries();
+      showToast('💾 Video guardado en tu Biblioteca');
+    };
+
+    /* ==========================================================================
+       6. JOY NOVELS ENGINE (Chapters + Choices + AI Covers + Narrator + Chat)
+       ========================================================================== */
+    let currentNovelId = null;
+    let isNovelNarrating = false;
+
+    window.switchNovelSub = function(sub) {
+      if (sub !== 'reader') stopNovelNarrator();
+      ['create', 'reader', 'library', 'chat'].forEach(s => {
+        document.getElementById(`novel-sub-${s}`).style.display = s === sub ? 'block' : 'none';
+      });
+      if (sub === 'library') renderNovelsLibrary();
+    };
+
+    window.toggleNovelNarrator = function() {
+      if (isNovelNarrating) { stopNovelNarrator(); return; }
+      const nov = findNovelById(currentNovelId);
+      if (!nov) return;
+      const lastCap = nov.data.chapters[nov.data.chapters.length - 1];
+      if (!('speechSynthesis' in window)) return showToast('Tu navegador no soporta lectura en voz alta');
+      isNovelNarrating = true;
+      document.getElementById('btn-read-aloud').innerText = '⏹ Detener Voz';
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(`${lastCap.title}. ${lastCap.text}`);
+      utter.lang = 'es-ES';
+      utter.rate = 1.0;
+      utter.onend = () => stopNovelNarrator();
+      utter.onerror = () => stopNovelNarrator();
+      window.speechSynthesis.speak(utter);
+    };
+
+    function stopNovelNarrator() {
+      isNovelNarrating = false;
+      AudioEngine.stopSpeech();
+      const btn = document.getElementById('btn-read-aloud');
+      if (btn) btn.innerText = '🔊 Escuchar';
+    }
+
+    window.createNovelAI = async function() {
+      const title = document.getElementById('n-title').value.trim() || 'Susurros de Medianoche';
+      const genre = document.getElementById('n-genre').value;
+      const premise = document.getElementById('n-premise').value.trim() || 'Dos desconocidos se encuentran bajo un cielo violeta con un secreto que cambiará sus vidas.';
+      const char1 = document.getElementById('n-char1').value.trim() || 'Valeria — Soñadora y valiente';
+      const char2 = document.getElementById('n-char2').value.trim() || 'Julian — Misterioso y protector';
+
+      const btn = document.getElementById('btn-create-novel');
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Creando Portada y Capítulo 1...';
+
+      const sys = `Eres novelista profesional de ${genre}. Escribe en español inmersivo y elegante. Devuelve ÚNICAMENTE JSON válido:
+      {"chapterTitle":"Título del cap 1","text":"narrativa de 2 párrafos envolventes (140-200 palabras)","choices":["Decisión 1","Decisión 2","Decisión 3"]}`;
+
+      try {
+        const [aiRaw, coverUrl] = await Promise.all([
+          callAIText(sys, `Título: ${title}. Premisa: ${premise}. Personajes: ${char1} y ${char2}. Escribe el Capítulo 1.`, true),
+          generateCoverImage(title, genre, premise)
+        ]);
+        const cap = extractFirstJSONBlock(aiRaw);
+        const id = 'nov-' + Date.now();
+        const novelObj = {
+          id, type: 'novel', title, genre, author: appState.user.handle,
+          public: appState.user.privacyDefault === 'public', likes: 1, updatedAt: Date.now(),
+          data: {
+            id, title, genre, premise, characters: [char1, char2], coverUrl,
+            chapters: [{ num: 1, title: cap.chapterTitle || 'Capítulo 1', text: cap.text, choices: cap.choices || ['Continuar explorando', 'Hablar con sinceridad'] }],
+            chatHistory: {}
+          }
+        };
+        appState.novels.unshift(novelObj);
+        saveState();
+        openNovelReader(id);
+        showToast('📖 ¡Novela y portada generadas!');
+      } catch (e) {
+        showToast(e.message);
+        openModal('ai-modal');
+      } finally {
+        btn.disabled = false; btn.innerText = '✨ Generar Portada y Capítulo 1';
+      }
+    };
+
+    function findNovelById(id) {
+      return appState.novels.find(n => n.id === id) || communitySeeds.find(n => n.id === id);
+    }
+
+    function ensureOwnedNovel(id) {
+      let nov = appState.novels.find(n => n.id === id);
+      if (nov) return nov;
+      const seed = communitySeeds.find(n => n.id === id);
+      if (!seed) return null;
+      nov = structuredClone(seed);
+      nov.id = 'nov-' + Date.now();
+      nov.data.id = nov.id;
+      appState.novels.unshift(nov);
+      currentNovelId = nov.id;
+      saveState();
+      return nov;
+    }
+
+    window.openNovelReader = function(id) {
+      const nov = findNovelById(id);
+      if (!nov) return;
+      stopNovelNarrator();
+      currentNovelId = id;
+      const d = nov.data;
+      document.getElementById('reader-title').innerText = d.title;
+      document.getElementById('reader-genre').innerText = d.genre;
+      document.getElementById('reader-chars').innerText = d.characters.join(' • ');
+      document.getElementById('reader-cover-img').src = d.coverUrl || buildProceduralCover(d.title, d.genre);
+
+      const chBox = document.getElementById('reader-chapters');
+      chBox.innerHTML = d.chapters.map(c => `
+        <div style="margin-bottom:22px;">
+          <h3 style="color:var(--lavender); margin:0 0 8px;">Capítulo ${c.num}: ${escapeHtml(c.title)}</h3>
+          <div class="novel-prose">${escapeHtml(c.text).replace(/\n/g, '<br><br>')}</div>
+          ${c.chosen ? `<div class="chip active" style="margin-top:10px; display:inline-block;">Elegiste: ${escapeHtml(c.chosen)}</div>` : ''}
+        </div>
+      `).join('');
+
+      const lastCap = d.chapters[d.chapters.length - 1];
+      const choices = (lastCap.choices && lastCap.choices.length) ? lastCap.choices : ['Continuar la historia'];
+      const choicesList = document.getElementById('reader-choices-list');
+      choicesList.innerHTML = choices.map((choice, idx) => `
+        <button class="choice-btn" onclick="chooseNovelBranch(${idx})">
+          <span>${escapeHtml(choice)}</span><span>→</span>
+        </button>
+      `).join('');
+
+      switchNovelSub('reader');
+    };
+
+    window.chooseNovelBranch = async function(choiceIdx) {
+      stopNovelNarrator();
+      const nov = ensureOwnedNovel(currentNovelId);
+      if (!nov) return;
+
+      const d = nov.data;
+      const lastCap = d.chapters[d.chapters.length - 1];
+      const chosenText = (lastCap.choices && lastCap.choices[choiceIdx]) || 'Continuar la historia';
+      const box = document.getElementById('reader-choices-list');
+      box.innerHTML = `<div class="pill-btn"><span class="spinner"></span> La IA está escribiendo el siguiente capítulo según tu decisión...</div>`;
+
+      const sys = `Eres autor de novelas interactivas de ${d.genre}. Continúa la historia manteniendo coherencia emocional y narrativa. Devuelve ÚNICAMENTE JSON válido:
+      {"chapterTitle":"Título del capítulo","text":"2 párrafos inmersivos (140-200 palabras)","choices":["Opción A","Opción B","Opción C"]}`;
+
+      const context = `Título: ${d.title}. Personajes: ${d.characters.join(', ')}. Último capítulo: ${lastCap.text}. El lector decidió: "${chosenText}". Escribe el Capítulo ${d.chapters.length + 1}.`;
+
+      try {
+        const raw = await callAIText(sys, context, true);
+        const nextCap = extractFirstJSONBlock(raw);
+        lastCap.chosen = chosenText;
+        d.chapters.push({
+          num: d.chapters.length + 1,
+          title: nextCap.chapterTitle || `Capítulo ${d.chapters.length + 1}`,
+          text: nextCap.text,
+          choices: nextCap.choices || ['Seguir adelante', 'Cambiar de plan']
+        });
+        nov.updatedAt = Date.now();
+        saveState();
+        openNovelReader(currentNovelId);
+      } catch (e) {
+        showToast(e.message);
+        openNovelReader(currentNovelId);
+      }
+    };
+
+    window.openCharacterChat = function() {
+      const nov = findNovelById(currentNovelId);
+      if (!nov) return;
+      const sel = document.getElementById('chat-char-select');
+      sel.innerHTML = nov.data.characters.map((c, idx) => `<option value="${idx}">${escapeHtml(c)}</option>`).join('');
+      resetChatHeader();
+      switchNovelSub('chat');
+    };
+
+    window.resetChatHeader = function() {
+      const nov = findNovelById(currentNovelId);
+      if (!nov) return;
+      const idx = document.getElementById('chat-char-select').value;
+      const charDesc = nov.data.characters[idx] || 'Personaje';
+      if (!nov.data.chatHistory) nov.data.chatHistory = {};
+      if (!nov.data.chatHistory[idx] || !nov.data.chatHistory[idx].length) {
+        nov.data.chatHistory[idx] = [
+          { role: 'bot', text: `Hola... Soy ${charDesc.split('—')[0].trim()}. ¿Qué piensas de lo que acaba de pasar en "${nov.data.title}"?` }
+        ];
+      }
+      renderChatMessages(nov.data.chatHistory[idx]);
+    };
+
+    function renderChatMessages(msgs) {
+      const box = document.getElementById('char-chat-box');
+      box.innerHTML = msgs.map(m => `<div class="msg ${m.role}">${escapeHtml(m.text)}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.sendCharacterMessage = async function() {
+      const input = document.getElementById('char-chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      const nov = ensureOwnedNovel(currentNovelId);
+      if (!nov) return;
+      const idx = document.getElementById('chat-char-select').value;
+      const charDesc = nov.data.characters[idx] || 'Personaje';
+      if (!nov.data.chatHistory) nov.data.chatHistory = {};
+      if (!nov.data.chatHistory[idx] || !nov.data.chatHistory[idx].length) {
+        nov.data.chatHistory[idx] = [
+          { role: 'bot', text: `Hola... Soy ${charDesc.split('—')[0].trim()}. ¿Qué piensas de lo que acaba de pasar en "${nov.data.title}"?` }
+        ];
+      }
+
+      nov.data.chatHistory[idx].push({ role: 'user', text: msg });
+      input.value = '';
+      renderChatMessages(nov.data.chatHistory[idx]);
+
+      const btn = document.getElementById('btn-send-chat');
+      btn.disabled = true;
+      try {
+        const lastCap = nov.data.chapters[nov.data.chapters.length - 1];
+        const recent = nov.data.chatHistory[idx].slice(-6).map(m => `${m.role === 'user' ? 'Lector' : 'Tú'}: ${m.text}`).join('\n');
+        const sys = `Actúa en primera persona como el personaje ficticio: "${charDesc}". Perteneces a la novela "${nov.data.title}" (${nov.data.genre}). Contexto reciente: ${lastCap.text.slice(0, 350)}. Responde de forma natural, emotiva y breve (máx 60 palabras) en español.`;
+        const reply = await callAIText(sys, `${recent}\nResponde al último mensaje del lector.`, false);
+        nov.data.chatHistory[idx].push({ role: 'bot', text: reply });
+        saveState();
+        renderChatMessages(nov.data.chatHistory[idx]);
+      } catch (e) {
+        showToast(e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function renderNovelsLibrary() {
+      const grid = document.getElementById('novels-library-grid');
+      const all = [...appState.novels, ...communitySeeds.filter(s => s.type === 'novel')];
+      grid.innerHTML = all.map(n => `
+        <div class="glass-card" style="cursor:pointer;" onclick="openNovelReader('${n.id}')">
+          <div class="novel-cover" style="margin-bottom:12px;">
+            <img src="${n.data.coverUrl || buildProceduralCover(n.title, n.genre)}" alt="Portada" />
+            <div class="novel-cover-overlay">
+              <span class="chip active" style="align-self:flex-start; margin-bottom:6px;">${escapeHtml(n.genre)}</span>
+              <div style="font-weight:800; font-size:1.05rem;">${escapeHtml(n.title)}</div>
+            </div>
+          </div>
+          <div class="row-between">
+            <span class="muted">${n.data.chapters.length} capítulo(s)</span>
+            <span class="chip">Leer →</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       7. COMMUNITY, PROFILE, AUTH & BACKUP
+       ========================================================================== */
+    let communityFilter = 'all';
+
+    window.setCommunityFilter = (f, el) => {
+      communityFilter = f;
+      document.querySelectorAll('#screen-community .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderCommunity();
+    };
+
+    window.renderCommunity = function() {
+      const q = (document.getElementById('community-search')?.value || '').toLowerCase();
+      const userPublic = [...appState.videos, ...appState.novels].filter(x => x.public !== false);
+      const items = [...userPublic, ...communitySeeds].filter(item => {
+        if (communityFilter === 'video' && item.type !== 'video') return false;
+        if (communityFilter === 'novel' && item.type !== 'novel') return false;
+        if (communityFilter === 'fav' && !appState.favorites.includes(item.id)) return false;
+        if (q && !`${item.title} ${item.genre} ${item.author}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('community-grid');
+      if (!items.length) {
+        grid.innerHTML = `<div class="glass-card muted">No se encontraron creaciones con ese filtro.</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(item => {
+        const isFav = appState.favorites.includes(item.id);
+        return `
+          <div class="glass-card">
+            <div class="row-between" style="margin-bottom:8px;">
+              <span class="chip active">${item.type === 'video' ? '🎬 Video 3D' : '📖 Novela'}</span>
+              <button class="icon-btn" onclick="toggleFavorite('${item.id}')">${isFav ? '❤️' : '🤍'}</button>
+            </div>
+            <h3 style="margin:4px 0;">${escapeHtml(item.title)}</h3>
+            <div class="muted" style="margin-bottom:12px;">${escapeHtml(item.genre)} • ${escapeHtml(item.author || '@joy')}</div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-primary" style="flex:1; padding:9px;" onclick="openCreation('${item.type}','${item.id}')">
+                ${item.type === 'video' ? '▶️ Ver en 3D' : '📖 Leer'}
+              </button>
+              <button class="btn-soft" onclick="shareCreation('${item.type}','${item.id}')">🔗</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.toggleFavorite = (id) => {
+      const idx = appState.favorites.indexOf(id);
+      if (idx >= 0) appState.favorites.splice(idx, 1); else appState.favorites.push(id);
+      saveState();
+      renderCommunity();
+    };
+
+    window.openCreation = (type, id) => {
+      if (type === 'novel') {
+        goScreen('novels');
+        openNovelReader(id);
+      } else {
+        const vid = [...appState.videos, ...communitySeeds].find(v => v.id === id);
+        if (!vid) return;
+        currentVideoProject = structuredClone(vid.data);
+        document.getElementById('video-title').value = currentVideoProject.title || 'Video 3D';
+        document.getElementById('video-music-style').value = currentVideoProject.music || 'lofi';
+        document.getElementById('video-subtitles-mode').value = currentVideoProject.subtitles || 'on';
+        goScreen('video');
+        requestAnimationFrame(() => {
+          init3DStudio();
+          rebuild3DAvatars();
+          renderCharCustomizer();
+          applySceneVisuals(0, true);
+        });
+      }
+    };
+
+    window.shareCreation = async (type, id) => {
+      const item = [...appState.videos, ...appState.novels, ...communitySeeds].find(x => x.id === id);
+      const title = item?.title || 'Creación en JOY AI';
+      const text = `✨ Mira "${title}" creado con inteligencia artificial en JOY AI`;
+      if (navigator.share) {
+        try { await navigator.share({ title, text, url: location.href }); return; } catch {}
+      }
+      navigator.clipboard?.writeText(`${text} - ${location.href}`);
+      showToast('🔗 Enlace copiado para compartir');
+    };
+
+    function renderLibraries() {
+      const allMine = [...appState.videos, ...appState.novels].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      const renderCard = (item, allowControls) => `
+        <div class="glass-card">
+          <div class="row-between" style="margin-bottom:6px;">
+            <span class="chip active">${item.type === 'video' ? '🎬 Video' : '📖 Novela'}</span>
+            ${allowControls ? `<button class="chip" onclick="togglePrivacyItem('${item.type}','${item.id}')">${item.public !== false ? '🌐 Público' : '🔒 Privado'}</button>` : ''}
+          </div>
+          <h4 style="margin:6px 0;">${escapeHtml(item.title)}</h4>
+          <div class="muted" style="margin-bottom:10px;">${escapeHtml(item.genre)}</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-soft" style="flex:1;" onclick="openCreation('${item.type}','${item.id}')">Abrir</button>
+            ${allowControls ? `<button class="btn-soft btn-danger" onclick="deleteCreation('${item.type}','${item.id}')">🗑️</button>` : ''}
+          </div>
+        </div>
+      `;
+
+      const homeBox = document.getElementById('home-recent-list');
+      homeBox.innerHTML = (allMine.length ? allMine.slice(0, 3) : communitySeeds).map(x => renderCard(x, false)).join('');
+
+      const profBox = document.getElementById('profile-library-grid');
+      profBox.innerHTML = allMine.length
+        ? allMine.map(x => renderCard(x, true)).join('')
+        : `<div class="muted">Aún no has guardado proyectos. Crea tu primer Video 3D o Novela IA.</div>`;
+    }
+
+    window.togglePrivacyItem = (type, id) => {
+      const list = type === 'video' ? appState.videos : appState.novels;
+      const item = list.find(x => x.id === id);
+      if (item) { item.public = item.public === false; saveState(); renderLibraries(); renderCommunity(); }
+    };
+
+    window.deleteCreation = (type, id) => {
+      if (type === 'video') appState.videos = appState.videos.filter(x => x.id !== id);
+      else appState.novels = appState.novels.filter(x => x.id !== id);
+      saveState(); renderLibraries(); renderCommunity(); showToast('🗑️ Proyecto eliminado');
+    };
+
+    function syncProfileUI() {
+      document.getElementById('profile-name').innerText = appState.user.name;
+      document.getElementById('profile-handle').innerText = appState.user.handle;
+      document.getElementById('profile-avatar').innerText = appState.user.avatar;
+      document.getElementById('edit-profile-name').value = appState.user.name;
+      document.getElementById('edit-profile-bio').value = appState.user.bio;
+      document.getElementById('privacy-default').value = appState.user.privacyDefault;
+    }
+
+    window.saveProfileDetails = () => {
+      appState.user.name = document.getElementById('edit-profile-name').value.trim() || 'Creador Joy';
+      appState.user.bio = document.getElementById('edit-profile-bio').value.trim();
+      saveState(); syncProfileUI(); showToast('✅ Perfil actualizado');
+    };
+
+    window.savePrivacySetting = () => {
+      appState.user.privacyDefault = document.getElementById('privacy-default').value;
+      saveState(); showToast('🛡️ Preferencia de privacidad guardada');
+    };
+
+    window.signInLocal = () => {
+      const name = document.getElementById('auth-name').value.trim();
+      const handle = document.getElementById('auth-handle').value.trim();
+      if (!name) return showToast('Ingresa un nombre');
+      appState.user.name = name;
+      appState.user.handle = handle ? (handle.startsWith('@') ? handle : '@' + handle) : '@' + name.toLowerCase().replace(/\s+/g, '');
+      appState.user.avatar = document.getElementById('auth-avatar').value;
+      saveState(); syncProfileUI(); closeModal('auth-modal');
+      showToast(`✨ ¡Bienvenido/a, ${appState.user.name}!`);
+    };
+
+    window.exportAllBackup = () => {
+      const clean = structuredClone(appState);
+      clean.aiConfig = { provider: clean.aiConfig.provider, geminiModel: clean.aiConfig.geminiModel };
+      const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'joy-ai-backup.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      showToast('📦 Respaldo exportado');
+    };
+
+    window.importAllBackup = async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.videos) || !Array.isArray(data.novels)) {
+          throw new Error('Archivo de respaldo inválido.');
+        }
+        const savedKeys = structuredClone(appState.aiConfig);
+        appState = {
+          ...structuredClone(defaultState),
+          ...data,
+          aiConfig: { ...savedKeys, ...(data.aiConfig || {}) }
+        };
+        saveState();
+        syncProfileUI();
+        renderLibraries();
+        renderCommunity();
+        showToast('📥 Respaldo importado correctamente');
+      } catch (e) {
+        showToast('❌ ' + e.message);
+      } finally {
+        event.target.value = '';
+      }
+    };
+
+    window.clearAllUserData = () => {
+      if (!confirm('¿Seguro que deseas borrar tus proyectos y configuración local?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    };
+
+    /* ==========================================================================
+       8. ROUTER, THEME, MODALS & HELPERS
+       ========================================================================== */
+    window.goScreen = function(name) {
+      if (name !== 'video' && isVideoPlaying && !isVideoExporting) stopPlayback();
+      if (name !== 'novels' && isNovelNarrating) stopNovelNarrator();
+
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`screen-${name}`).classList.add('active');
+      document.querySelectorAll('[data-screen]').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+
+      if (name === 'video') {
+        requestAnimationFrame(() => {
+          init3DStudio();
+          renderScenesEditor();
+          renderCharCustomizer();
+        });
+      }
+      if (name === 'community') renderCommunity();
+      if (name === 'profile' || name === 'home') renderLibraries();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.toggleTheme = function() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', appState.theme);
+      saveState();
+    };
+
+    window.openModal = (id) => {
+      if (id === 'ai-modal') {
+        document.getElementById('cfg-provider').value = appState.aiConfig.provider;
+        document.getElementById('cfg-gemini-key').value = appState.aiConfig.geminiKey;
+        document.getElementById('cfg-gemini-model').value = appState.aiConfig.geminiModel || 'gemini-3.8-flash';
+        document.getElementById('cfg-openai-url').value = appState.aiConfig.openaiUrl;
+        document.getElementById('cfg-openai-key').value = appState.aiConfig.openaiKey;
+        document.getElementById('cfg-eleven-key').value = appState.aiConfig.elevenKey;
+      }
+      document.getElementById(id).classList.add('open');
+    };
+    window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      }
+    });
+
+    window.saveAIConfig = () => {
+      appState.aiConfig = {
+        provider: document.getElementById('cfg-provider').value,
+        geminiKey: document.getElementById('cfg-gemini-key').value.trim(),
+        geminiModel: document.getElementById('cfg-gemini-model').value,
+        openaiUrl: document.getElementById('cfg-openai-url').value.trim(),
+        openaiKey: document.getElementById('cfg-openai-key').value.trim(),
+        elevenKey: document.getElementById('cfg-eleven-key').value.trim()
+      };
+      saveState();
+      updateAIStatusUI();
+      closeModal('ai-modal');
+      showToast('⚡ Configuración IA guardada');
+    };
+
+    window.testAIConnection = async () => {
+      saveAIConfig();
+      showToast('🧪 Probando conexión con IA...');
+      try {
+        const res = await callAIText('Responde solo con 3 palabras.', 'Di: JOY AI listo', false);
+        showToast(`✅ IA Respondió: ${res.slice(0, 40)}`);
+      } catch (e) {
+        showToast(`❌ ${e.message}`);
+      }
+    };
+
+    function updateAIStatusUI() {
+      const hasKey = (appState.aiConfig.provider === 'gemini' && appState.aiConfig.geminiKey) ||
+                     (appState.aiConfig.provider === 'openai_compat' && appState.aiConfig.openaiKey) ||
+                     (appState.aiConfig.provider === 'pollinations');
+      ['ai-dot-mobile', 'ai-dot-desktop'].forEach(id => {
+        document.getElementById(id)?.classList.toggle('connected', Boolean(hasKey));
+      });
+      const label = appState.aiConfig.provider === 'pollinations'
+        ? 'IA Free (Pollinations)'
+        : (hasKey ? 'IA Conectada' : 'IA Config');
+      document.getElementById('ai-label-mobile').innerText = label;
+      document.getElementById('ai-label-desktop').innerText = label;
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerText = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const escapeHtml = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxW, lineH) {
+      const words = String(text || '').split(' ');
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + ' ';
+        if (ctx.measureText(test).width > maxW && i > 0) {
+          ctx.fillText(line, x, y); line = words[i] + ' '; y += lineH;
+        } else line = test;
+      }
+      ctx.fillText(line, x, y);
+    }
+
+    // Boot
+    document.documentElement.setAttribute('data-theme', appState.theme);
+    updateAIStatusUI();
+    syncProfileUI();
+    renderLibraries();
+    renderCommunity();
+  </script>
+</body>
+</html>
+```
